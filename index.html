@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MAP DAR Node - Our People</title>
+<link rel="stylesheet" href="styles.css" />
+<style id="page-style">@page { size: A4 landscape; margin: 8mm; }</style>
+</head>
+<body>
+
+<!-- Editor toolbar (only shown when the page is opened with ?edit) -->
+<div class="toolbar no-print" id="toolbar" hidden>
+  <div class="tb-left">
+    <strong>Team chart editor</strong>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="tb-right">
+    <button type="button" class="btn" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button type="button" class="btn" id="redoBtn" title="Redo (Ctrl+Y)">↷ Redo</button>
+    <span class="sep"></span>
+    <button type="button" class="btn" id="modeBtn">Preview</button>
+    <button type="button" class="btn" id="printBtn">Print / PDF</button>
+    <details class="menu" id="moreMenu">
+      <summary class="btn">More ▾</summary>
+      <div class="menu-list">
+        <button type="button" id="exportBtn">Download data file (backup)</button>
+        <button type="button" id="importBtn">Load data file…</button>
+        <button type="button" id="discardBtn">Discard unpublished changes</button>
+        <hr />
+        <button type="button" id="ghSettingsBtn">GitHub settings…</button>
+        <a id="publicLink" href="./" target="_blank" rel="noopener">Open public view ↗</a>
+      </div>
+    </details>
+    <button type="button" class="btn primary" id="publishBtn">Publish to GitHub</button>
+  </div>
+  <input type="file" id="importInput" accept=".js,.json,application/json,text/javascript" hidden />
+</div>
+
+<button type="button" class="print-fab no-print" id="printFab" hidden>Print / Save as PDF</button>
+
+<!-- The chart -->
+<main class="poster" id="poster">
+  <div class="header">
+    <div class="header-bar">
+      <div class="title" id="title" data-placeholder="Title"></div>
+      <div class="yellow-bar"></div>
+    </div>
+    <div class="logo">
+      map
+      <span class="map-icons"><span></span><span></span><span></span></span>
+    </div>
+  </div>
+
+  <div class="location-tag" id="location" data-placeholder="Location"></div>
+
+  <div class="org" id="org"></div>
+
+  <div class="footer-note">
+    <span id="updated"></span>
+    <span id="footer" data-placeholder="Footer text"></span>
+  </div>
+</main>
+
+<!-- Add / edit a person -->
+<dialog id="memberDlg">
+  <form class="dlg" id="memberForm" novalidate>
+    <h2 id="memberDlgTitle">Add person</h2>
+    <div class="photo-row">
+      <div class="avatar tint-0" id="photoPreview"></div>
+      <div class="photo-btns">
+        <button type="button" class="btn" id="photoUploadBtn">Upload photo…</button>
+        <button type="button" class="btn" id="photoRemoveBtn">Remove photo</button>
+        <input type="file" id="photoInput" accept="image/*" hidden />
+        <div class="hint">Cropped to a square and resized automatically.</div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fName">Name</label>
+      <input id="fName" autocomplete="off" placeholder="e.g. Dr. Jane Doe" />
+    </div>
+    <div class="field">
+      <label for="fRole">Role / title <span class="opt">(optional, shown under the name)</span></label>
+      <input id="fRole" autocomplete="off" placeholder="e.g. Data Engineer" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="fSection">Section</label>
+        <select id="fSection"></select>
+      </div>
+      <div class="field">
+        <label for="fInitials">Initials <span class="opt">(optional)</span></label>
+        <input id="fInitials" maxlength="3" autocomplete="off" placeholder="auto" />
+      </div>
+    </div>
+    <details class="adv">
+      <summary>Use a photo link instead of uploading</summary>
+      <div class="field">
+        <input id="fPhotoUrl" autocomplete="off" placeholder="https://…  or  photos/jane.jpg" />
+      </div>
+    </details>
+    <div class="dlg-actions">
+      <button type="button" class="btn danger left" id="memberDeleteBtn">Remove person</button>
+      <button type="button" class="btn" id="memberCancelBtn">Cancel</button>
+      <button type="button" class="btn" id="memberAgainBtn">Save &amp; add another</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Print options -->
+<dialog id="printDlg">
+  <form class="dlg" id="printForm">
+    <h2>Print or save as PDF</h2>
+    <div class="field-row">
+      <div class="field">
+        <label for="pPaper">Paper</label>
+        <select id="pPaper">
+          <option value="A4">A4</option>
+          <option value="A3">A3</option>
+          <option value="Letter">Letter</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pOrient">Orientation</label>
+        <select id="pOrient">
+          <option value="landscape">Landscape</option>
+          <option value="portrait">Portrait</option>
+          <option value="auto">Auto (largest text)</option>
+        </select>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="pFit" checked /> Fit the whole chart on one page</label>
+    <p class="hint" id="printInfo" style="margin-bottom:8px"></p>
+    <p class="hint">To get a PDF file, choose <b>Save as PDF</b> (or <b>Microsoft Print to PDF</b>) as the printer in the print window.</p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="printCancelBtn">Cancel</button>
+      <button type="submit" class="btn primary">Print…</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- GitHub publishing settings -->
+<dialog id="ghDlg">
+  <form class="dlg" id="ghForm">
+    <h2>GitHub settings</h2>
+    <p class="hint" style="margin-bottom:14px">Publishing saves the data file to the repository. GitHub Pages then updates the live site, usually within a minute or two.</p>
+    <div class="field-row">
+      <div class="field"><label for="ghOwner">Owner</label><input id="ghOwner" autocomplete="off" /></div>
+      <div class="field"><label for="ghRepo">Repository</label><input id="ghRepo" autocomplete="off" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="ghBranch">Branch</label><input id="ghBranch" autocomplete="off" /></div>
+      <div class="field"><label for="ghPath">Data file</label><input id="ghPath" autocomplete="off" /></div>
+    </div>
+    <div class="field">
+      <label for="ghToken">Personal access token</label>
+      <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_…" />
+      <div class="hint">
+        Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>
+        that can access <b>only this repository</b>, with <b>Contents: Read and write</b>.
+        It is stored in this browser only, so only enter it on your own computer.
+      </div>
+    </div>
+    <div class="dlg-status" id="ghStatus"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn danger left" id="ghForgetBtn">Forget token</button>
+      <button type="button" class="btn" id="ghCancelBtn">Cancel</button>
+      <button type="button" class="btn" id="ghTestBtn">Test connection</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Generic question dialog -->
+<dialog id="askDlg">
+  <div class="dlg">
+    <h2 id="askTitle"></h2>
+    <p class="msg" id="askMsg"></p>
+    <div id="askExtra"></div>
+    <div class="dlg-actions" id="askActions"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
