@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MAP DAR Node - Our People</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f0f0;
+    padding: 30px;
+    color: #222;
+  }
+
+  .poster {
+    max-width: 1500px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 40px 50px 60px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+    border-radius: 4px;
+  }
+
+  /* ---- Header ---- */
+  .header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+  .header-bar { display: flex; align-items: center; flex: 1; }
+  .title {
+    font-size: 42px;
+    font-weight: 400;
+    color: #333;
+    padding: 10px 40px 10px 20px;
+    background: #fff;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .yellow-bar { flex: 1; height: 45px; background: #ffd500; margin-left: -20px; }
+  .logo {
+    font-size: 44px;
+    font-weight: 700;
+    color: #1a1a1a;
+    padding-left: 30px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .logo .map-icons { display: inline-flex; gap: 3px; margin-left: 6px; }
+  .logo .map-icons span {
+    width: 22px; height: 22px; display: inline-block;
+    background: #666; border-radius: 2px;
+  }
+  .logo .map-icons span:nth-child(2) { background: #ffd500; }
+
+  .location-tag {
+    display: inline-block;
+    background: #2b2b2b;
+    color: #fff;
+    font-size: 20px;
+    padding: 8px 24px;
+    border-radius: 4px;
+    margin-bottom: 25px;
+  }
+
+  /* ---- Main layout: SMT left vertical, teams right horizontal ---- */
+  .org {
+    display: flex;
+    align-items: stretch;
+    gap: 40px;
+    position: relative;
+  }
+
+  /* Left column: SMT stacked vertically */
+  .smt-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    padding: 20px 20px;
+    border-right: 2px solid #333;
+    min-width: 190px;
+    position: relative;
+  }
+  .smt-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #222;
+    text-align: center;
+    margin-bottom: 10px;
+    white-space: nowrap;
+  }
+
+  /* Right side: teams stacked, each one is a horizontal row */
+  .teams-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 10px 0;
+  }
+
+  .team {
+    background: #f4f4f4;
+    border-radius: 6px;
+    padding: 12px 18px 18px;
+    position: relative;
+  }
+
+  /* Connector from the SMT vertical line to each team row */
+  .team::before {
+    content: "";
+    position: absolute;
+    left: -42px;
+    top: 50%;
+    width: 42px;
+    height: 2px;
+    background: #333;
+  }
+
+  .team-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #222;
+    margin-bottom: 12px;
+  }
+
+  /* Row of members laid out horizontally */
+  .members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .member {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 110px;
+  }
+
+  /* Round avatar */
+  .avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 2.5px solid #1a1a1a;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+    font-size: 24px;
+    font-weight: 600;
+    overflow: hidden;
+  }
+
+  /* Varied avatar tints */
+  .member:nth-child(5n+1) .avatar { background: linear-gradient(135deg, #e8eef5, #c6d3e2); }
+  .member:nth-child(5n+2) .avatar { background: linear-gradient(135deg, #f3ebdc, #d9c8a7); }
+  .member:nth-child(5n+3) .avatar { background: linear-gradient(135deg, #e5eee0, #bfd0b3); }
+  .member:nth-child(5n+4) .avatar { background: linear-gradient(135deg, #f3dddb, #d7b2ac); }
+  .member:nth-child(5n+5) .avatar { background: linear-gradient(135deg, #e4dee9, #c0b4ca); }
+
+  .name {
+    margin-top: 8px;
+    font-size: 12px;
+    text-align: center;
+    color: #222;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* Larger SMT avatars */
+  .smt-member .avatar { width: 100px; height: 100px; font-size: 26px; }
+  .smt-member .name { font-size: 12.5px; font-weight: 600; }
+
+  .footer-note {
+    margin-top: 40px;
+    font-size: 11px;
+    color: #888;
+    text-align: right;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="poster">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-bar">
+      <div class="title">Our people</div>
+      <div class="yellow-bar"></div>
+    </div>
+    <div class="logo">
+      map
+      <span class="map-icons"><span></span><span></span><span></span></span>
+    </div>
+  </div>
+
+  <div class="location-tag">Dar es Salaam</div>
+
+  <!-- Main org chart -->
+  <div class="org">
+
+    <!-- Left: SMT vertical column -->
+    <div class="smt-col">
+      <div class="smt-title">SENIOR MANAGEMENT<br/>TEAM (SMT)</div>
+      <div class="member smt-member">
+        <div class="avatar">SR</div>
+        <div class="name">Dr. Susan Rumisha</div>
+      </div>
+      <div class="member smt-member">
+        <div class="avatar">SK</div>
+        <div class="name">Sosthenes Kelende</div>
+      </div>
+      <div class="member smt-member">
+        <div class="avatar">PA</div>
+        <div class="name">Dr. Punam Amratia</div>
+      </div>
+    </div>
+
+    <!-- Right: teams stacked, each horizontal -->
+    <div class="teams-col">
+
+      <div class="team">
+        <div class="team-title">Senior Research Scientists (SRS)</div>
+        <div class="members">
+          <div class="member">
+            <div class="avatar">OD</div>
+            <div class="name">Ousmane Dia</div>
+          </div>
+          <div class="member">
+            <div class="avatar">LN</div>
+            <div class="name">Lemiris Njotto</div>
+          </div>
+          <div class="member">
+            <div class="avatar">ED</div>
+            <div class="name">Edmond</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="team">
+        <div class="team-title">Research Scientists</div>
+        <div class="members">
+          <div class="member">
+            <div class="avatar">YK</div>
+            <div class="name">Yasin Kokoda</div>
+          </div>
+          <div class="member">
+            <div class="avatar">CM</div>
+            <div class="name">Christina Myalla</div>
+          </div>
+          <div class="member">
+            <div class="avatar">EK</div>
+            <div class="name">Edmund Kanja</div>
+          </div>
+          <div class="member">
+            <div class="avatar">KI</div>
+            <div class="name">Kaiza Ilomo</div>
+          </div>
+          <div class="member">
+            <div class="avatar">HR</div>
+            <div class="name">Herieth</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="team">
+        <div class="team-title">Research Officers</div>
+        <div class="members">
+          <div class="member">
+            <div class="avatar">SR</div>
+            <div class="name">Sarah Rumisha</div>
+          </div>
+          <div class="member">
+            <div class="avatar">KA</div>
+            <div class="name">Kasim</div>
+          </div>
+          <div class="member">
+            <div class="avatar">SM</div>
+            <div class="name">Sam</div>
+          </div>
+          <div class="member">
+            <div class="avatar">EG</div>
+            <div class="name">Elgon</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="team">
+        <div class="team-title">Intern</div>
+        <div class="members">
+          <div class="member">
+            <div class="avatar">RO</div>
+            <div class="name">Rosalia</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="team">
+        <div class="team-title">Project Administrator</div>
+        <div class="members">
+          <div class="member">
+            <div class="avatar">PA</div>
+            <div class="name">—</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer-note">MAP · Dar es Salaam Node · Team Structure</div>
+
+</div>
+
+</body>
+</html>
